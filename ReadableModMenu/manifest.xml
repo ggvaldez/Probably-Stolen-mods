@@ -3,7 +3,7 @@
   <ID>readable_mod_menu</ID>
   <Name>Mod Menu Fixes and Translation</Name>
   <Author>Mr. Voo</Author>
-  <ModVersion>1.4.2</ModVersion>
+  <ModVersion>1.4.3</ModVersion>
   <Description>Adds optional mod-source labels to item tooltips, starting scenarios, perks, difficulties and network upgrades, using the same title, language and translation rules. Shows Steam Workshop titles and manifest names in readable rows, showing a single name when both match, with optional Google translation to the game language for names and descriptions. Auto-translated text is highlighted in amber. Clear bilingual names use the existing variant matching the game language, with English fallback when needed. Translation is off by default. Use the compact checkbox below search to switch between Google translation and author-provided text. Public mod text is sent to Google only while translation is enabled and the menu or source-label views are in use; translations are cached locally per target language and reused when switching languages. Adds the game's Chinese font as a fallback for mod-menu text. Caches Steam names across restarts and refreshes them after installed mod updates. Searches both names and the mod ID. Places action buttons beside Author and Mod Version, with remaining metadata spanning the full width below. Does not modify subscribed files, saves, activation, or trust settings. Source: https://github.com/ggvaldez/Probably-Stolen-mods/tree/main/ReadableModMenu</Description>
   <GameVersions><Version>1.0.2.2</Version></GameVersions><Prerequisites />
   <Assemblies><Assembly>ReadableModMenu.dll</Assembly></Assemblies>

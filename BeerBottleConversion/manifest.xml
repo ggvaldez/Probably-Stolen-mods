@@ -3,7 +3,7 @@
   <ID>beer_bottle_conversion</ID>
   <Name>Beer Bottle Conversion</Name>
   <Author>Mr. Voo</Author>
-  <ModVersion>1.1.1</ModVersion>
+  <ModVersion>1.1.2</ModVersion>
   <Description>Adds context-menu conversion between owned Empty Beer Bottles and empty Wine Bottles. Close the bottle window before converting. Wine bottles must contain no liquid or ingredients and must not be fermenting or finished wine. Converts one bottle at a time into a standard game item, usable without this mod. Source: https://github.com/ggvaldez/Probably-Stolen-mods/tree/main/BeerBottleConversion</Description>
   <GameVersions><Version>1.0.1.5</Version><Version>1.0.2.2</Version></GameVersions>
   <Prerequisites />

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Manifest>
   <ID>counter_store_credit</ID>
-  <Name>Counter Store Credit</Name>
+  <Name>Allow trade without available money (Store Credit)</Name>
   <Author>Mr. Voo</Author>
-  <ModVersion>1.0.0</ModVersion>
-  <Description>When selling an item to a counter customer whose remaining budget is below the negotiated price, the unpaid difference becomes temporary Store Credit for that same visit. You can spend that credit first when buying items from the same customer during the visit. Any unspent credit expires when the customer leaves and awards the deferred free-item reputation bonus on the unspent amount. Source: https://github.com/ggvaldez/Probably-Stolen-mods/tree/main/CounterStoreCredit</Description>
+  <ModVersion>1.0.1</ModVersion>
+  <Description>When selling an item to a counter customer whose remaining budget is below the negotiated price, the unpaid difference becomes temporary Store Credit for that same visit. Spend Store Credit before cash when buying items from the same customer during the same visit. Clearly displays cash and Store Credit separately on the funds display and negotiation tablet. Localized over-budget confirmation message in all 10 game languages. Normal trade reputation is awarded on the sale; the extra free-item reputation bonus is deferred and awarded only on any unspent credit when the customer leaves. Customer budget only increases by actual cash paid (never by spent credit). Source: https://github.com/ggvaldez/Probably-Stolen-mods/tree/main/CounterStoreCredit</Description>
   <GameVersions><Version>1.0.2.2</Version></GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>CounterStoreCredit.dll</Assembly></Assemblies>

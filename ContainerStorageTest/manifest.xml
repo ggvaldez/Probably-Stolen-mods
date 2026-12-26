@@ -3,8 +3,8 @@
   <ID>container_storage_test</ID>
   <Name>Container Storage Test</Name>
   <Author>Mr. Voo</Author>
-  <ModVersion>0.1.2</ModVersion>
-  <Description>Local test: allows owned backpacks and locked-container items, including opened keycard cases, inside general Storage Bays and Machine Bays. Also allows the battery charger, 3D printer and bottle printer inside general Storage Bays. Preserves ownership, locks, physical fit, item-side restrictions and circular-nesting checks. Chemist Storage additionally accepts the heating plate, blender, evaporator and chemical finisher. Other specialized storage rules are unchanged. Changes insertion eligibility only; does not change machine operation or move existing items. Source: https://github.com/ggvaldez/Probably-Stolen-mods/tree/main/ContainerStorageTest</Description>
+  <ModVersion>0.1.3</ModVersion>
+  <Description>Local test: allows owned backpacks and locked-container items, including opened keycard cases, inside general Storage Bays and Machine Bays, and allows owned backpacks inside larger owned backpacks when strictly smaller in both external dimensions (rotation allowed). Also allows the battery charger, 3D printer and bottle printer inside general Storage Bays. Preserves ownership, locks, physical fit, item-side restrictions and circular-nesting checks. Chemist Storage additionally accepts the heating plate, blender, evaporator and chemical finisher. Other specialized storage rules are unchanged. Changes insertion eligibility only; does not change machine operation or move existing items. Source: https://github.com/ggvaldez/Probably-Stolen-mods/tree/main/ContainerStorageTest</Description>
   <GameVersions><Version>1.0.1.5</Version><Version>1.0.2.2</Version></GameVersions><Prerequisites/>
   <Assemblies><Assembly>ContainerStorageTest.dll</Assembly></Assemblies>
   <Capabilities/>

@@ -28,7 +28,16 @@ namespace ContainerStorageTest
             if (!ModEntry.Enabled || item == null) return;
             GameItem destination = __instance.GetParentItem();
             if (destination == null || !GeneralHelper.IsItemOwned(destination) || !GeneralHelper.IsItemOwned(item)) return;
-            if (!ContainmentRules.Allows(destination.identifier, item.identifier, item.IsTag("BACKPACK_TAG"), item.IsTag("LOCKED_CONTAINER_TAG"))) return;
+            if (!ContainmentRules.Allows(
+                destination.identifier,
+                item.identifier,
+                destination.IsTag("BACKPACK_TAG"),
+                item.IsTag("BACKPACK_TAG"),
+                item.IsTag("LOCKED_CONTAINER_TAG"),
+                destination.modifiedShape?.width ?? 0,
+                destination.modifiedShape?.height ?? 0,
+                item.modifiedShape?.width ?? 0,
+                item.modifiedShape?.height ?? 0)) return;
             // Relax only the destination's admission predicate for this validation call.
             // The original method still checks locks, ancestry, shape and item-side rules.
             __state = new SavedRule { Applied = true, Original = __instance.mayInventoryAddItemFunc };

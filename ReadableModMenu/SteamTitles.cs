@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using Newtonsoft.Json;
-using Steamworks;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace ReadableModMenu
 {
@@ -19,12 +21,11 @@ namespace ReadableModMenu
     internal sealed class SteamTitles : IDisposable
     {
         private const string CacheFile = "steam-titles-v1.json";
+        private const string Endpoint = "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/";
         private readonly Dictionary<ulong, SteamTitleRecord> titles = new Dictionary<ulong, SteamTitleRecord>();
         private readonly Dictionary<ulong, SteamTitleRecord> installed = new Dictionary<ulong, SteamTitleRecord>();
-        private readonly Dictionary<ulong, float> checkedAt = new Dictionary<ulong, float>();
         private readonly Dictionary<ulong, float> retryAfter = new Dictionary<ulong, float>();
-        private CallResult<SteamUGCQueryCompleted_t> callback;
-        private UGCQueryHandle_t query = UGCQueryHandle_t.Invalid;
+        private UnityWebRequest request;
         private SteamTitleRecord[] batch;
         private float started;
         private bool loaded;
@@ -35,14 +36,12 @@ namespace ReadableModMenu
         internal static ulong Id(LoadedMod mod) => mod.WorkshopId != 0 ? mod.WorkshopId : mod.ShadowedWorkshopId;
         internal string State(ulong id)
         {
-            if (!ModWorkshop.IsAvailable) return "Steam offline";
             if (batch != null && batch.Any(item => item.Id == id)) return "loading...";
             if (retryAfter.ContainsKey(id)) return "unavailable; retrying";
             return "waiting for Steam";
         }
         private static bool SameVersion(SteamTitleRecord saved, SteamTitleRecord current) =>
-            saved.Fingerprint == current.Fingerprint &&
-            (current.Updated == 0 || (saved.Updated == current.Updated && saved.Size == current.Size));
+            saved.Fingerprint == current.Fingerprint;
 
         private void Load()
         {
@@ -73,15 +72,7 @@ namespace ReadableModMenu
             if (id == 0) return;
             string fingerprint = (mod.Fingerprint?.Combined ?? "") + "\n" + (mod.Manifest?.ModVersion ?? "") + "\n" + (mod.Manifest?.Name ?? "");
             installed.TryGetValue(id, out var previous);
-            uint updated = previous?.Updated ?? 0;
-            ulong size = previous?.Size ?? 0;
-            if (ModWorkshop.IsAvailable && (!checkedAt.TryGetValue(id, out float check) || Time.realtimeSinceStartup - check >= 30f))
-            {
-                checkedAt[id] = Time.realtimeSinceStartup;
-                if (SteamUGC.GetItemInstallInfo(new PublishedFileId_t(id), out ulong bytes, out var _, 1024u, out uint stamp))
-                { updated = stamp; size = bytes; }
-            }
-            var current = new SteamTitleRecord { Id = id, Fingerprint = fingerprint, Updated = updated, Size = size };
+            var current = new SteamTitleRecord { Id = id, Fingerprint = fingerprint };
             installed[id] = current;
             if (previous != null && !SameVersion(previous, current)) retryAfter.Remove(id);
         }
@@ -92,12 +83,12 @@ namespace ReadableModMenu
             Load();
             var list = mods.ToList();
             foreach (var mod in list) Observe(mod);
-            if (query != UGCQueryHandle_t.Invalid)
+            if (request != null)
             {
-                if (Time.realtimeSinceStartup - started > 30f) Finish("query timed out after 30 seconds");
+                if (request.isDone) Receive();
+                else if (Time.realtimeSinceStartup - started > 30f) Finish("query timed out after 30 seconds");
                 return;
             }
-            if (!ModWorkshop.IsAvailable) return;
             var next = new List<SteamTitleRecord>();
             foreach (var mod in list)
             {
@@ -113,37 +104,58 @@ namespace ReadableModMenu
             batch = next.ToArray();
             try
             {
-                var published = batch.Select(item => new PublishedFileId_t(item.Id)).ToArray();
-                query = SteamUGC.CreateQueryUGCDetailsRequest(published, (uint)published.Length);
-                if (query == UGCQueryHandle_t.Invalid) { Finish("Steam rejected the query handle"); return; }
-                SteamUGC.SetLanguage(query, "english");
-                if (callback == null) callback = CallResult<SteamUGCQueryCompleted_t>.Create(Received);
-                var call = SteamUGC.SendQueryUGCRequest(query);
-                if (call == SteamAPICall_t.Invalid) { Finish("Steam rejected the query request"); return; }
+                var body = new StringBuilder();
+                body.Append("itemcount=").Append(batch.Length);
+                for (int i = 0; i < batch.Length; i++)
+                    body.Append("&publishedfileids[").Append(i).Append("]=").Append(batch[i].Id);
+                byte[] payload = Encoding.UTF8.GetBytes(body.ToString());
+                request = new UnityWebRequest(Endpoint, UnityWebRequest.kHttpVerbPOST);
+                request.uploadHandler = new UploadHandlerRaw(payload) { contentType = "application/x-www-form-urlencoded" };
+                request.downloadHandler = new DownloadHandlerBuffer();
+                request.timeout = 20;
                 started = Time.realtimeSinceStartup;
-                callback.Set(call);
+                request.SendWebRequest();
             }
             catch (Exception error) { Finish("could not start query: " + error.Message); }
         }
 
-        private void Received(SteamUGCQueryCompleted_t result, bool ioFailure)
+        private void Receive()
         {
-            if (disposed || query == UGCQueryHandle_t.Invalid || result.m_handle != query) return;
+            if (disposed || request == null) return;
             bool changed = false;
-            string failure = ioFailure ? "Steam I/O failure" : result.m_eResult != EResult.k_EResultOK ? result.m_eResult.ToString() : null;
+            string failure = null;
             try
             {
-                if (failure == null)
+                if (request.result != UnityWebRequest.Result.Success)
                 {
-                    for (uint i = 0; i < result.m_unNumResultsReturned; i++)
+                    failure = "HTTP " + request.responseCode + " " + (request.error ?? "");
+                }
+                else
+                {
+                    string json = request.downloadHandler?.text;
+                    if (string.IsNullOrWhiteSpace(json) || json.Length > 2000000)
                     {
-                        if (!SteamUGC.GetQueryUGCResult(query, i, out var details) || details.m_eResult != EResult.k_EResultOK || string.IsNullOrWhiteSpace(details.m_rgchTitle)) continue;
-                        ulong id = details.m_nPublishedFileId.m_PublishedFileId;
-                        var version = batch.FirstOrDefault(item => item.Id == id);
-                        if (version == null || !installed.TryGetValue(id, out var current) || !SameVersion(version, current)) continue;
-                        titles[id] = new SteamTitleRecord { Id = id, Fingerprint = version.Fingerprint, Updated = version.Updated, Size = version.Size, Title = details.m_rgchTitle };
-                        retryAfter.Remove(id);
-                        changed = true;
+                        failure = "empty or oversized response";
+                    }
+                    else
+                    {
+                        var root = JObject.Parse(json);
+                        var details = root["response"]?["publishedfiledetails"] as JArray;
+                        if (details != null)
+                        {
+                            foreach (var entry in details)
+                            {
+                                if (entry["result"]?.Value<int>() != 1) continue;
+                                string idStr = entry["publishedfileid"]?.Value<string>();
+                                string title = entry["title"]?.Value<string>();
+                                if (!ulong.TryParse(idStr, out ulong id) || string.IsNullOrWhiteSpace(title)) continue;
+                                var version = batch.FirstOrDefault(item => item.Id == id);
+                                if (version == null || !installed.TryGetValue(id, out var current) || !SameVersion(version, current)) continue;
+                                titles[id] = new SteamTitleRecord { Id = id, Fingerprint = version.Fingerprint, Title = title };
+                                retryAfter.Remove(id);
+                                changed = true;
+                            }
+                        }
                     }
                 }
             }
@@ -154,9 +166,12 @@ namespace ReadableModMenu
 
         private void Finish(string reason)
         {
-            callback?.Cancel();
-            if (query != UGCQueryHandle_t.Invalid) SteamUGC.ReleaseQueryUGCRequest(query);
-            query = UGCQueryHandle_t.Invalid;
+            if (request != null)
+            {
+                try { if (!request.isDone) request.Abort(); } catch { }
+                request.Dispose();
+                request = null;
+            }
             int missing = 0;
             if (batch != null && !disposed)
             {
@@ -167,12 +182,12 @@ namespace ReadableModMenu
             batch = null;
             if (missing > 0) MenuRuntime.Log?.Warning("Steam titles: " + (reason ?? "response omitted some requested titles") + "; " + missing + " item(s) will retry in 30 seconds. Cached names remain visible.");
         }
+
         public void Dispose()
         {
             if (disposed) return;
             disposed = true;
             Finish(null);
-            callback?.Dispose(); callback = null;
         }
     }
 }

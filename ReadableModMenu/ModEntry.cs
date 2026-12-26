@@ -46,7 +46,6 @@ namespace ReadableModMenu
         private readonly SourceLabels sourceLabels = new SourceLabels();
         private readonly HashSet<PreviewScale> previews = new HashSet<PreviewScale>();
         internal void TrackPreview(PreviewScale preview) => previews.Add(preview);
-        private readonly HashSet<TextMeshProUGUI> fontLabels = new HashSet<TextMeshProUGUI>();
         private float sourceUseUntil;
         internal bool SourcesEnabled => !cleaned && ModEntry.SourceNames != null && ModEntry.SourceNames.Value;
         internal int SourceStamp => unchecked(translations.Revision * 397 ^ steam.Revision ^ (SourcesEnabled ? 1 : 0));
@@ -55,9 +54,6 @@ namespace ReadableModMenu
         private CustomUIElement translationStatus;
         private int translationRevision = -1;
         private bool TranslationEnabled => ModEntry.Translate != null && ModEntry.Translate.Value;
-        private readonly Dictionary<TMP_FontAsset, TMP_FontAsset> fonts = new Dictionary<TMP_FontAsset, TMP_FontAsset>();
-        private readonly Dictionary<TMP_FontAsset, TMP_FontAsset> originals = new Dictionary<TMP_FontAsset, TMP_FontAsset>();
-        private TMP_FontAsset chinese;
         private float nextTick;
         private bool cleaned;
         private LoadedMod selected;
@@ -177,7 +173,6 @@ namespace ReadableModMenu
             {
                 translations.SetContext(TranslationEnabled, TargetLanguage());
                 sourceLabels.Tick();
-                fontLabels.RemoveWhere(label => label == null);
                 var ui = ModUIManager.Instance;
                 bool menuOpen = ui != null && ui.panel != null && ui.panel.activeInHierarchy;
                 if (!menuOpen && Time.realtimeSinceStartup > sourceUseUntil) { translations.Pause(); return; }
@@ -334,26 +329,15 @@ namespace ReadableModMenu
 
         private void ApplyFonts(GameObject panel)
         {
-            var loader = FontLoader.Instance;
-            if (loader == null || loader.simplifiedChineseFont == null) return;
-            chinese = loader.simplifiedChineseFont;
+            if (panel == null) return;
             foreach (var label in panel.GetComponentsInChildren<TextMeshProUGUI>(true))
             {
-                var source = label.font;
-                if (source == null || source == chinese || originals.ContainsKey(source)) continue;
-                if (!fonts.TryGetValue(source, out var clone))
+                if (label == null || string.IsNullOrEmpty(label.text)) continue;
+                var scriptFont = ScriptFontSwap.FontForText(label.text);
+                if (scriptFont != null && label.font != scriptFont)
                 {
-                    clone = UnityEngine.Object.Instantiate(source);
-                    clone.name = source.name + " Readable Mod Menu";
-                    var fallback = new List<TMP_FontAsset>();
-                    if (source.fallbackFontAssetTable != null) fallback.AddRange(source.fallbackFontAssetTable);
-                    if (!fallback.Contains(chinese)) fallback.Add(chinese);
-                    clone.fallbackFontAssetTable = fallback;
-                    fonts[source] = clone;
-                    originals[clone] = source;
+                    ScriptFontSwap.Apply(label, label.text);
                 }
-                label.font = clone;
-                fontLabels.Add(label);
             }
         }
 
@@ -368,17 +352,12 @@ namespace ReadableModMenu
             previews.Clear();
             ModHook.OnCreateTooltipLate -= SourceLabels.ItemTooltip;
             sourceLabels.Dispose();
-            foreach (var label in fontLabels)
-                if (label != null && label.font != null && originals.TryGetValue(label.font, out var originalFont)) label.font = originalFont;
-            fontLabels.Clear();
             LocalizationSettings.SelectedLocaleChanged -= LocaleChanged;
             if (ModEntry.Translate != null) ModEntry.Translate.OnChanged -= PreferenceChanged;
             if (searchInput != null) { searchInput.onValueChanged.RemoveListener(OnSearchChanged); searchInput = null; }
             if (translationControls != null) UnityEngine.Object.Destroy(translationControls);
             if (manager != null && manager.panel != null)
             {
-                foreach (var label in manager.panel.GetComponentsInChildren<TextMeshProUGUI>(true))
-                    if (label.font != null && originals.TryGetValue(label.font, out var original)) label.font = original;
                 foreach (var row in manager.panel.GetComponentsInChildren<RowRestore>(true)) row.Restore();
                 if (selected != null && details?.Get("detail_name")?.text != null)
                 {
@@ -393,8 +372,6 @@ namespace ReadableModMenu
                     description.text = selected.Manifest.Description;
                 }
             }
-            foreach (var font in originals.Keys) UnityEngine.Object.Destroy(font);
-            originals.Clear(); fonts.Clear();
             if (Current == this) Current = null;
         }
         private void OnDestroy() { Cleanup(); }

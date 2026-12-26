@@ -6,7 +6,7 @@ Source code for mods authored by **Mr. Voo** for *Probably Stolen*.
 
 | Mod | Folder | Version | Description |
 | --- | --- | --- | --- |
-| **Mod Menu Fixes and Translation** (`readable_mod_menu`) | [`ReadableModMenu/`](ReadableModMenu/) | 1.4.3 | Improves mod menu readability with Chinese font fallback, Steam Workshop + manifest title display, optional Google translation, and optional mod-source labels on tooltips, scenarios, perks, difficulties, and network upgrades. |
+| **Mod Menu Fixes and Translation** (`readable_mod_menu`) | [`ReadableModMenu/`](ReadableModMenu/) | 1.4.4 | Improves mod menu readability with Chinese font fallback, Steam Workshop + manifest title display, optional Google translation, and optional mod-source labels on tooltips, scenarios, perks, difficulties, and network upgrades. |
 | **Beer Bottle Conversion** (`beer_bottle_conversion`) | [`BeerBottleConversion/`](BeerBottleConversion/) | 1.1.2 | Adds context-menu conversion between owned Empty Beer Bottles and empty Wine Bottles. |
 | **Reusable Commissary Cards** (`reusable_commissary_cards`) | [`ReusableCommissaryCards/`](ReusableCommissaryCards/) | 0.2.3 | Redeeming genuine or fake commissary cards leaves a writable Redeemed Card that can be rewritten in the Crypto. |
 | **Counter Store Credit** (`counter_store_credit`) | [`CounterStoreCredit/`](CounterStoreCredit/) | 0.1.0 | Unpaid value from selling to a low-budget counter customer becomes temporary Store Credit for that same visit, spent before cash when buying from them; unspent credit awards the deferred free-item reputation bonus when they leave. |

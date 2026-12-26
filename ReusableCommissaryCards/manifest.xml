@@ -2,5 +2,5 @@
 <Manifest>
   <ID>reusable_commissary_cards</ID><Name>Reusable Commissary Cards</Name><Author>Mr. Voo</Author><ModVersion>0.2.2</ModVersion>
   <Description>Genuine commissary cards redeem their credits and fake cards redeem for zero; both leave a writable Redeemed Card. Redeemed cards use faded food-stamp artwork and can be found in dumping-ground junk loot. Fake commissary cards can also be written directly in the Crypto. Used cards retain the native blank-keycard identity for card-case acceptance, with a persistent name marker. Native Crypto power, chip, timing and output rules are retained. Used cards do not mix stacks with ordinary blank cards. Redeem individual cards; stacked commissary cards are left unchanged. Source: https://github.com/ggvaldez/Probably-Stolen-mods/tree/main/ReusableCommissaryCards</Description>
-  <GameVersions/><Prerequisites/><Assemblies><Assembly>ReusableCommissaryCards.dll</Assembly></Assemblies><Capabilities/>
+  <GameVersions><Version>1.0.1.5</Version><Version>1.0.2.2</Version></GameVersions><Prerequisites/><Assemblies><Assembly>ReusableCommissaryCards.dll</Assembly></Assemblies><Capabilities/>
 </Manifest>

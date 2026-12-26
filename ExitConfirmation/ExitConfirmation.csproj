@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <GameManagedPath Condition="'$(GameManagedPath)' == ''">/unsafe_data/SteamLibrary/steamapps/common/Probably Stolen/Probably Stolen_Data/Managed</GameManagedPath>
+    <PackagePath>$(MSBuildProjectDirectory)/../../artifacts/ExitConfirmation</PackagePath>
+    <ModInstallPath>/unsafe_data/SteamLibrary/steamapps/common/Probably Stolen/Mods/ExitConfirmation</ModInstallPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp"><HintPath>$(GameManagedPath)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameManagedPath)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(GameManagedPath)/0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="PackageMod" AfterTargets="Build">
+    <MakeDir Directories="$(PackagePath)" />
+    <MakeDir Directories="$(ModInstallPath)" Condition="'$(Configuration)' == 'Release'" />
+    <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)/manifest.xml" DestinationFolder="$(PackagePath)" />
+    <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)/manifest.xml" DestinationFolder="$(ModInstallPath)" Condition="'$(Configuration)' == 'Release'" />
+  </Target>
+</Project>

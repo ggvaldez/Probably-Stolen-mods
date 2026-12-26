@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>exit_confirmation</ID>
+  <Name>Exit Confirmation</Name>
+  <Author>Mr. Voo</Author>
+  <ModVersion>1.2.0</ModVersion>
+  <Description>Adds a confirmation about losing progress before returning to the main menu or exiting</Description>
+  <GameVersions />
+  <Prerequisites />
+  <Assemblies><Assembly>ExitConfirmation.dll</Assembly></Assemblies>
+  <Capabilities />
+</Manifest>

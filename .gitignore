@@ -1,0 +1,17 @@
+# Build outputs
+bin/
+obj/
+*.dll
+*.pdb
+
+# IDE / editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+
+# OS files
+.DS_Store
+Thumbs.db

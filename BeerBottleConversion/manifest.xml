@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>beer_bottle_conversion</ID>
+  <Name>Beer Bottle Conversion</Name>
+  <Author>Mr. Voo</Author>
+  <ModVersion>1.1.1</ModVersion>
+  <Description>Adds context-menu conversion between owned Empty Beer Bottles and empty Wine Bottles. Close the bottle window before converting. Wine bottles must contain no liquid or ingredients and must not be fermenting or finished wine. Converts one bottle at a time into a standard game item, usable without this mod.</Description>
+  <GameVersions />
+  <Prerequisites />
+  <Assemblies><Assembly>BeerBottleConversion.dll</Assembly></Assemblies>
+  <Capabilities />
+</Manifest>

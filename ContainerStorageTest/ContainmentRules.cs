@@ -9,7 +9,9 @@ namespace ContainerStorageTest
             if (destinationBackpack && incomingBackpack)
             {
                 if (destW <= 0 || destH <= 0 || itemW <= 0 || itemH <= 0) return false;
-                return Math.Min(itemW, itemH) < Math.Min(destW, destH) && Math.Max(itemW, itemH) < Math.Max(destW, destH);
+                int itemMin = Math.Min(itemW, itemH), itemMax = Math.Max(itemW, itemH);
+                int destMin = Math.Min(destW, destH), destMax = Math.Max(destW, destH);
+                return itemMin <= destMin && itemMax <= destMax && (itemMin < destMin || itemMax < destMax);
             }
             if (destination == "storage_bay_chem")
                 return incoming == "heating_plate" || incoming == "blender" || incoming == "evaporator" || incoming == "chem_finisher";

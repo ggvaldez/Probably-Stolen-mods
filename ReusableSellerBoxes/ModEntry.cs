@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using UnityEngine;
 
 namespace ReusableSellerBoxes
@@ -30,6 +31,7 @@ namespace ReusableSellerBoxes
         {
             Enabled = true;
             ModHook.OnModItemDirectoryInit += RegisterBoxes;
+            ModHook.OnGameLoadedLate += RepairLoadedBoxes;
             host = new GameObject("ReusableSellerBoxes");
             UnityEngine.Object.DontDestroyOnLoad(host);
             host.AddComponent<SellerBoxer>();
@@ -40,9 +42,48 @@ namespace ReusableSellerBoxes
         {
             Enabled = false;
             ModHook.OnModItemDirectoryInit -= RegisterBoxes;
+            ModHook.OnGameLoadedLate -= RepairLoadedBoxes;
             if (host != null) UnityEngine.Object.Destroy(host);
             host = null;
             Log?.Log("Reusable Seller Boxes disabled.");
+        }
+
+        private static void RepairLoadedBoxes()
+        {
+            if (!Enabled || EmporiumEntry.Instance == null) return;
+            var byId = new Dictionary<string, BoxSpec>(StringComparer.Ordinal);
+            foreach (var s in BoxCatalog.All) byId[s.Id] = s;
+            var inventories = new GameInventory[]
+            {
+                EmporiumEntry.Instance.invElement,
+                EmporiumEntry.Instance.frontInvinvElement,
+                EmporiumEntry.Instance.backInvinvElement,
+                EmporiumEntry.Instance.afterhourInventory
+            };
+            foreach (var inv in inventories)
+            {
+                if (inv == null || inv.childItems == null) continue;
+                RepairTree(inv.childItems, byId);
+            }
+        }
+
+        private static void RepairTree(IEnumerable<GameItem> items, Dictionary<string, BoxSpec> byId)
+        {
+            foreach (var item in items)
+            {
+                if (item == null) continue;
+                if (byId.TryGetValue(item.identifier, out var spec) && item.spriteAtlasPath != ModId)
+                {
+                    item.SetSpriteAndShape(ModId, spec.SpriteName);
+                }
+                var children = item.FindAllChildItems();
+                if (children != null && children.Count > 0)
+                {
+                    foreach (var child in children)
+                        if (child != null && byId.TryGetValue(child.identifier, out var cspec) && child.spriteAtlasPath != ModId)
+                            child.SetSpriteAndShape(ModId, cspec.SpriteName);
+                }
+            }
         }
 
         private static void RegisterBoxes(ModItemDirectory dir)
@@ -57,20 +98,39 @@ namespace ReusableSellerBoxes
 
         internal static GameItem CreateBox(BoxSpec spec)
         {
-            int innerW = Math.Max(spec.GridW + 2, 4);
-            int innerH = Math.Max(spec.GridH + 2, 4);
-            var (window, inv) = DirectoryUtils.CreateGridWindow(innerW, innerH);
+            var (window, inv) = DirectoryUtils.CreateGridWindow(spec.InnerW, spec.InnerH);
             GameItem box = ItemDirectory.CreateEmptyItem(spec.Id)
-                .SetSpriteAndShape(ModId, spec.Id)
+                .SetSpriteAndShape(ModId, spec.SpriteForCount(0))
                 .SetContentWindow(window);
             box.SetName(spec.Name);
             box.unitValue = spec.UnitValue;
             box.shortDescription = $"Reusable container. Holds up to {spec.Capacity} matching items. Does not disappear when emptied.";
-            box.SetGameItemType("CONTAINER");
+            ContainerHelper.InitContainerItemTagOnly(box);
+            box.EnableTag("STORABLE_PACKAGE_TAG");
+            inv.EnableTag("NO_HOPPER_INVENTORY_TAG");
             AudioHelper.InitCartonBox(box);
-            inv.mayInventoryAddItemFunc = (item, _) =>
+            void RefreshArt()
+            {
+                string desired = spec.SpriteForCount(inv.childItems?.Count ?? 0);
+                if (box.spriteAtlasPath != ModId || box.spritePath != desired)
+                    box.SetSpriteAndShape(ModId, desired);
+            }
+            box.onLoaded = (Action<GameItem>)Delegate.Combine(box.onLoaded, new Action<GameItem>(loaded =>
+            {
+                if (loaded == null) return;
+                loaded.EnableTag("STORABLE_PACKAGE_TAG");
+                RefreshArt();
+            }));
+            inv.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(inv.onSlotAddItemEndFunc,
+                (Action<GameItem, GameInventory, SlotMarker>)((_, _, _) => RefreshArt()));
+            inv.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(inv.onSlotRemoveItemEndFunc,
+                (Action<GameItem, GameInventory, SlotMarker>)((_, _, _) => RefreshArt()));
+            inv.mayInventoryAddItemFunc = (item, dest) =>
                 item != null &&
                 item != box &&
+                dest == inv &&
+                !inv.IsInsertLocked() &&
+                !item.IsTag("BACKPACK_TAG") &&
                 spec.Accepts(item) &&
                 (item.parentInventory == inv || inv.childItems.Count < spec.Capacity);
             return box;
@@ -178,6 +238,23 @@ namespace ReusableSellerBoxes
                     GraphUtils.TryAcceptAll(front, item);
                 }
             }
+        }
+    }
+
+    [HarmonyPatch(typeof(RenderHandler), "LoadFromAtlas")]
+    internal static class AtlasRedirectPatch
+    {
+        private static bool Prefix(string atlasPath, string name, ref Sprite __result)
+        {
+            if (!ModEntry.Enabled || string.IsNullOrEmpty(name)) return true;
+            if (atlasPath != ModEntry.ModId && atlasPath != "ps.materialworkshop") return true;
+            var mod = ModLoader.Mods?.Find(m => m?.Manifest?.ID == ModEntry.ModId);
+            if (mod != null && mod.Sprites != null && mod.Sprites.TryGetValue(name, out var sprite) && sprite != null)
+            {
+                __result = sprite;
+                return false;
+            }
+            return true;
         }
     }
 }

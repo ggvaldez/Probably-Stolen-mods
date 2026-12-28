@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>probably_helpful_ownership_fix</ID>
+  <Name>Probably Helpful Ownership Fix (Local)</Name>
+  <Author>Mr. Voo</Author>
+  <ModVersion>0.1.0</ModVersion>
+  <Description>Local compatibility fix for Probably Helpful / Dr Jojo's Containers: when ModHelper.SetItemOwnerShip(container, false) is called, also marks child items inside the container as unowned so counterfeit/inspectable items inside customer wallets and containers can be confronted.</Description>
+  <GameVersions><Version>1.0.2.2</Version></GameVersions>
+  <Prerequisites />
+  <Assemblies><Assembly>ProbablyHelpfulOwnershipFix.dll</Assembly></Assemblies>
+  <Capabilities />
+</Manifest>

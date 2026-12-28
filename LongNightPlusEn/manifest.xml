@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>long_night_plus_en</ID>
+  <Name>Long Night Plus English Localization (Local)</Name>
+  <Author>Mr. Voo</Author>
+  <ModVersion>0.3.1</ModVersion>
+  <Description>Offline English localization patch for Long Night Plus (3858666377). Embeds a static dictionary of all 1,229 Chinese UI strings and translates them when the game is set to a non-Chinese language, with native ScriptFontSwap fallback so no text box is ever blank. Zero capabilities required.</Description>
+  <GameVersions><Version>1.0.2.2</Version></GameVersions>
+  <Prerequisites />
+  <Assemblies><Assembly>LongNightPlusEn.dll</Assembly></Assemblies>
+  <Capabilities />
+</Manifest>

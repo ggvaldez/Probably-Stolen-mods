@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>reusable_seller_boxes</ID>
+  <Name>Reusable Seller Boxes (Local)</Name>
+  <Author>Mr. Voo</Author>
+  <ModVersion>0.1.0</ModVersion>
+  <Description>Personal standalone mod keeping reusable product boxes and cartons that never disappear when emptied, with probabilistic seller boxing (5% when half full or less, 30% when more than half full, 100% when full, with overflow calculated for remaining items).</Description>
+  <GameVersions><Version>1.0.2.2</Version></GameVersions>
+  <Prerequisites />
+  <Assemblies><Assembly>ReusableSellerBoxes.dll</Assembly></Assemblies>
+  <Capabilities />
+</Manifest>

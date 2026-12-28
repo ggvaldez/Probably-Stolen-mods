@@ -24,3 +24,13 @@ All mods target `netstandard2.1` and reference the game's installed `Managed/` a
 3. Copy the compiled `<ModFolder>.dll` and `manifest.xml` into `<GameDir>/Mods/<ModFolder>/`.
 
 See the official modding guide at [dragonpan2/probably-stolen-modding](https://github.com/dragonpan2/probably-stolen-modding) for installation, Developer mode, and `mod-scan` details.
+
+## Reference Extraction Scripts
+
+[`scripts/`](scripts/) contains helper scripts (`refresh.py`, `extract.py`, `inventory.py`) to inventory and decompile installed game and Workshop DLLs locally into `extracted/` (gitignored) using `ilspycmd`:
+
+```bash
+python3 scripts/refresh.py --global-tool
+```
+
+Paths are auto-detected from your Steam library (`libraryfolders.vdf`), or can be overridden via `PROBABLY_STOLEN_GAME_DIR` and `PROBABLY_STOLEN_WORKSHOP_DIR`.

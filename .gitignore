@@ -4,6 +4,12 @@ obj/
 *.dll
 *.pdb
 
+# Local decompilations & reference inventories (never commit third-party/game code)
+extracted/
+references/
+__pycache__/
+*.pyc
+
 # IDE / editor files
 .vs/
 .vscode/

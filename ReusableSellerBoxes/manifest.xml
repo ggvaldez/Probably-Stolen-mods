@@ -4,9 +4,22 @@
   <Name>Reusable Seller Boxes (Local)</Name>
   <Author>Mr. Voo</Author>
   <ModVersion>0.1.0</ModVersion>
-  <Description>Personal standalone mod keeping reusable product boxes and cartons that never disappear when emptied, with probabilistic seller boxing (5% when half full or less, 30% when more than half full, 100% when full, with overflow calculated for remaining items).</Description>
-  <GameVersions><Version>1.0.2.2</Version></GameVersions>
+  <Description>Keep the box after taking out the goods. Eligible items on a visiting seller's counter can arrive in refillable boxes, cartons, bottles, and cases. The seller retains ownership before purchase. Empty containers stay in your inventory and accept matching items.
+
+The catalog defines 60 container types, including packaging for ammunition, medicine, chemicals, food, drinks, and household goods. Some packages change appearance when filled or emptied.
+
+Default seller boxing chances: 5% at half full or less, 30% above half full but below capacity, and 100% at capacity. Each batch rolls separately. Customize the three chances under Seller Boxing (%).
+
+This standalone prototype shares item IDs with Junker Expanded. Use only one of the two mods in a save.
+
+Packaging artwork from Junker Expanded by Stupidboy. Local prototype pending permission to include the artwork in a Steam Workshop release.
+https://steamcommunity.com/sharedfiles/filedetails/?id=3855447551</Description>
+  <GameVersions>
+    <Version>1.0.2.2</Version>
+  </GameVersions>
   <Prerequisites />
-  <Assemblies><Assembly>ReusableSellerBoxes.dll</Assembly></Assemblies>
+  <Assemblies>
+    <Assembly>ReusableSellerBoxes.dll</Assembly>
+  </Assemblies>
   <Capabilities />
 </Manifest>
